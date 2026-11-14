@@ -1875,10 +1875,20 @@ def execute_load(
                 "another load holds the advisory lock",
             )
 
-        checks = handover_checks(handover, run_date)
         if preload_check is not None:
-            checks.extend(list(preload_check(conn, handover, context)))
+            try:
+                checks = list(preload_check(conn, handover, context))
+            except Exception as exc:
+                checks = [
+                    CheckResult(
+                        "PL-01",
+                        "Pre-load checks",
+                        "FAIL",
+                        str(exc).strip().splitlines()[0][:1000],
+                    )
+                ]
         else:
+            checks = handover_checks(handover, run_date)
             checks.extend(_basic_target_checks(conn, handover))
         context.pre_checks = checks
         pre_status = _result_status(checks)
