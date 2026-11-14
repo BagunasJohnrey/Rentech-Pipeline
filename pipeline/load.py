@@ -6,8 +6,9 @@ import json
 import logging
 import os
 import time
+import uuid
 from dataclasses import dataclass, field
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any, Callable, Sequence
@@ -1777,7 +1778,7 @@ def execute_load(
     started_at = datetime.now(timezone.utc)
     loaded_at = datetime.now(timezone.utc)
     manila = started_at.astimezone(MANILA)
-    run_id = f"LOAD_{run_date:%Y%m%d}_{manila:%H%M%S}"
+    run_id = f"LOAD_{run_date:%Y%m%d}_{manila:%H%M%S}_{uuid.uuid4().hex[:8]}"
     batch_guess = f"BATCH_{run_date:%Y%m%d}"
     context = LoadContext(
         run_id=run_id,

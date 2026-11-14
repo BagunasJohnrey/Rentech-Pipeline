@@ -359,7 +359,10 @@ def _result(
 
 
 def _scalar(conn: psycopg.Connection, query: str, params: Sequence[Any] = ()) -> Any:
-    row = conn.execute(query, params).fetchone()
+    if params:
+        row = conn.execute(query, params).fetchone()
+    else:
+        row = conn.execute(query).fetchone()
     return row[0] if row else None
 
 

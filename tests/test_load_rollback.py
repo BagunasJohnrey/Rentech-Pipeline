@@ -79,7 +79,7 @@ class LoadRollbackTests(unittest.TestCase):
         recovered = run_load(self.data_dir)
         failures = [
             f"{check.check_id} {check.status}: {check.details}"
-            for check in recovered.pre_checks + recovered.post_checks
+            for check in recovered.checks
             if check.critical_failure
         ]
         self.assertEqual(recovered.status, "COMPLETE", failures)

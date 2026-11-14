@@ -76,7 +76,7 @@ class LoadIdempotencyTests(unittest.TestCase):
     def assert_complete(self, result) -> None:
         failures = [
             f"{check.check_id} {check.status}: {check.details}"
-            for check in result.pre_checks + result.post_checks
+            for check in result.checks
             if check.critical_failure
         ]
         self.assertEqual(result.status, "COMPLETE", failures)
@@ -118,8 +118,8 @@ class LoadIdempotencyTests(unittest.TestCase):
         tables = {
             row[0]
             for row in self.conn.execute(
-                "SELECT table_name FROM ctl.load_table_log WHERE load_batch_id = %s",
-                (result.batch_id,),
+                "SELECT table_name FROM ctl.load_table_log WHERE load_run_id = %s",
+                (result.run_id,),
             )
         }
         self.assertEqual(

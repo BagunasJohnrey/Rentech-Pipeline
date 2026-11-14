@@ -38,7 +38,7 @@ class UnknownMemberTests(unittest.TestCase):
         result = run_load(self.data_dir)
         failures = [
             f"{check.check_id} {check.status}: {check.details}"
-            for check in result.pre_checks + result.post_checks
+            for check in result.checks
             if check.critical_failure
         ]
         self.assertEqual(result.status, "COMPLETE", failures)
