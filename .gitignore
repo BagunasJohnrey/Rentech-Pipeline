@@ -8,6 +8,7 @@ data/raw/**/*.parquet
 data/raw/**/_counts.json
 data/logs/*.log
 data/logs/archive/
+data/rejected/**/*.parquet
 data/state/last_run.json
 data/quarantine/**/*.parquet
 !data/**/.gitkeep
