@@ -2006,7 +2006,17 @@ def execute_load(
                 rejection_file,
             )
         except psycopg.Error as exc:
-            code = "DB_ERROR"
+            sqlstate = getattr(exc, "sqlstate", None)
+            transient = isinstance(exc, (psycopg.OperationalError, psycopg.InterfaceError)) or sqlstate in {
+                "08001",
+                "08006",
+                "57014",
+                "57P01",
+                "57P02",
+                "57P03",
+                "55P03",
+            }
+            code = "TRANSIENT_DB_ERROR" if transient else "DB_ERROR"
             message = str(exc).strip().splitlines()[0][:1000]
             rows = _build_rejections(
                 handover, context, context.post_checks, code, message
