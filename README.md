@@ -2,7 +2,7 @@
 
 Stages 1-3 of **RenTech: Rental Management System with Demand Forecasting for Mylene's Boutique** (single store, Balayan, Batangas).
 
-Pipeline name: `rentech-nightly-rental-mart`. Batch only, nightly in Asia/Manila. Stage 1 reads Supabase Postgres incrementally and stages dated bronze Parquet. Stage 2 reads bronze, applies cleaning/standardization/business rules, and writes silver Parquet. Stage 3 loads an approved silver partition into the Supabase `mart` and `ctl` schemas.
+Pipeline name: `rentech-nightly-rental-mart`. Batch only, nightly in Asia/Manila. Stage 1 reads Supabase Postgres incrementally when a watermark exists (full extract otherwise) and stages dated bronze Parquet. Stage 2 reads bronze, applies cleaning/standardization/business rules, and writes silver Parquet. Stage 3 loads an approved silver partition into the Supabase `mart` and `ctl` schemas.
 
 ```
 Supabase source
@@ -136,7 +136,8 @@ Unknown dimension members use key `0`: `dim_customer(0)`, `dim_item(0)`, and `di
 Views:
 
 - `mart.v_daily_category_sales`: aggregate joined to calendar dates.
-- `mart.v_load_status`: latest status per loaded table.
+
+Load status is queried from `ctl.load_batch` and `ctl.load_table_log`; `mart.v_load_status` is not created by the current DDL.
 
 ## Business Rules (Stage 2)
 
@@ -308,6 +309,18 @@ python -m pipeline.run_load --schedule
 ```
 
 Use `--target-url` to override `TARGET_DATABASE_URL` for a single run. A successful load returns `0`; a rejected load returns `1`; a busy/invalid target returns `2`.
+
+### Stage 3: Dashboard
+
+The Streamlit dashboard in `rentech-streamlit/` is a read-only reporter over the target `mart` and `ctl` schemas.
+
+```powershell
+cd rentech-streamlit
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+Open http://localhost:8501. The app reads `TARGET_DATABASE_URL` from the repository root `.env` and issues SELECT queries only. Use `python -m streamlit` if `streamlit` is not on PATH. The sidebar shows the latest batch and status; the ETL tab shows batch history, per-table loads, checks, and rejection diagnostics. The dashboard displays the latest committed mart state, including WARNING batches, so check the batch status before using the figures.
 
 ## Output Artifacts (Stage 2 Silver)
 
